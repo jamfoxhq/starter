@@ -1,0 +1,10 @@
+[package]
+name = "table"
+description = "The table: two seats, rock, paper, scissors, and a score"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+jamfox.workspace = true
+serde.workspace = true
