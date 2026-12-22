@@ -1,0 +1,19 @@
+# Installs the newest jamfox CLI and caches the toolchain it downloads, about 1.2 GB unpacked,
+# between runs.
+name: jamfox
+description: Install the jamfox CLI, with the toolchain it fetches cached
+
+runs:
+  using: composite
+  steps:
+    - id: cli
+      name: Install the jamfox CLI
+      shell: bash
+      run: |
+        curl -fsSL https://jamfox.com/install.sh | sh
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        echo "release=$("$HOME/.local/bin/jamfox" --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/jamfox
+        key: jamfox-${{ steps.cli.outputs.release }}
