@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rock, paper, scissors</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 1rem;
+        font: 1.1rem/1.4 system-ui, sans-serif;
+        text-align: center;
+      }
+      .seats {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+      .seat {
+        border: 2px solid #888;
+        border-radius: 0.5rem;
+        padding: 0.5rem 1rem;
+        min-width: 7rem;
+      }
+      .score {
+        font-size: 2rem;
+        font-weight: bold;
+      }
+      .hands button {
+        font-size: 1.1rem;
+        margin: 1rem 0.25rem;
+        padding: 0.5rem 1rem;
+      }
+      #flash {
+        color: #b00;
+        min-height: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Rock, paper, scissors</h1>
+    <div class="seats">
+      <div class="seat"><div id="name-0"></div><div class="score" id="score-0">0</div></div>
+      <div class="seat"><div id="name-1"></div><div class="score" id="score-1">0</div></div>
+    </div>
+    <p id="status">Connecting…</p>
+    <div class="hands">
+      <button type="button" data-hand="Rock">Rock</button>
+      <button type="button" data-hand="Paper">Paper</button>
+      <button type="button" data-hand="Scissors">Scissors</button>
+    </div>
+    <p id="last"></p>
+    <p id="flash" role="status"></p>
+
+    <script src="/_jamfox/client.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

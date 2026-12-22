@@ -1,0 +1,14 @@
+# One cargo workspace with one lock, holding the game's one actor type, in table/.
+[workspace]
+resolver = "3"
+members = ["table"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+# The Rust SDK, pinned by its tag. Move the pin on purpose, and run `jamfox test` when you do.
+jamfox = { git = "https://github.com/jamfoxhq/jamfox-rs", tag = "v0.2.0" }
+serde = { version = "1.0.229", features = ["derive"] }

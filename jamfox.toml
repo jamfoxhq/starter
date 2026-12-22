@@ -1,0 +1,13 @@
+# The game: its one actor type, its page and what jamfox.com shows of it. To deploy it, add
+# game = "<handle>/<slug>" above the tables (https://docs.jamfox.com/guides/deploying/).
+
+[actors.table]
+rust = "table"
+
+[ui]
+dir = "ui"
+
+[catalogue]
+title = "Starter: replace this title"
+tagline = "Replace this tagline with one line about your game."
+players = { min = 2, max = 2 }
