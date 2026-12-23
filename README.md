@@ -27,6 +27,8 @@ jamfox serve     # play it locally: open the address it prints, and again with a
 jamfox deploy    # once jamfox.toml has game = "<handle>/<slug>", with JAMFOX_API_KEY set
 ```
 
+Run `./ci.sh` before pushing: it runs what CI runs, the formatting check, clippy and the tests.
+
 Never put the deploy key in the repository: keep it in a file outside the project, or in CI as the
 `JAMFOX_API_KEY` secret.
 
