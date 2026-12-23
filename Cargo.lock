@@ -16,8 +16,8 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jamfox"
-version = "0.2.1"
-source = "git+https://github.com/jamfoxhq/jamfox-rs?tag=v0.2.1#5e48a8aab2544f86940bef036ef5d95d8a25d4c8"
+version = "0.3.0"
+source = "git+https://github.com/jamfoxhq/jamfox-rs?tag=v0.3.0#1fae2b4451474c3b465c7881607cf4b44853c2f5"
 dependencies = [
  "rmp",
  "rmp-serde",
