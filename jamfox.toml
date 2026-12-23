@@ -1,5 +1,5 @@
 # The game: its one actor type, its page and what jamfox.com shows of it. To deploy it, add
-# game = "<handle>/<slug>" above the tables (https://docs.jamfox.com/guides/deploying/).
+# game = "<handle>/<slug>" above the tables (https://docs.jamfox.com/guides/deploying.md).
 
 [actors.table]
 rust = "table"
