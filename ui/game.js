@@ -9,10 +9,9 @@ const world = jamfox.join({
 });
 const table = world.open("table", "main", {
   on: { View: draw }, // the actor's messages, by kind; a kind with no handler here is dropped
-  replied: ({ kind, payload }) => {
-    if (kind === "Refused") say(payload); // a command the actor refused, and why
-  },
-  connection: (state) => say(state === "reconnecting" ? "Reconnecting…" : ""),
+  // While the stub is down: `why` comes with it when the actor's code cannot run just now.
+  connection: (state, why) =>
+    say(state === "reconnecting" ? (why?.message ?? "Reconnecting…") : ""),
   ended: ({ message }) => say(message), // this actor is gone for good
 });
 
@@ -21,9 +20,10 @@ for (const button of document.querySelectorAll("[data-hand]")) {
   button.addEventListener("click", () => send("Throw", { hand: button.dataset.hand }));
 }
 
-// Sends a command. It settles once the actor has handled it, and what came of it arrives as a
-// View. It fails, with a sentence, when the command is over a limit, the game failed on it, or
-// the game has ended.
+// Sends a command. It settles once the actor has taken it, and what came of it arrives as a View.
+// It fails when the actor refused it, with a jamfox.Refused whose message is the actor's reason, a
+// sentence; or with a sentence when the command did not run, such as one over a limit, one the
+// game failed on, or one sent after the game ended.
 async function send(kind, payload) {
   say("");
   try {
