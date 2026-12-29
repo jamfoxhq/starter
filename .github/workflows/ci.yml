@@ -1,5 +1,5 @@
 # Runs ci.sh on every push and pull request. On a push to main, or when run by hand, it then
-# deploys, but only once the repository has a JAMFOX_API_KEY secret and jamfox.toml names a game;
+# deploys, but only once the repository has a JAMFOX_TOKEN secret and jamfox.toml names a game;
 # until then the deploy job says why it skipped and succeeds.
 name: ci
 
@@ -33,16 +33,16 @@ jobs:
       group: deploy
       cancel-in-progress: false
     env:
-      JAMFOX_API_KEY: ${{ secrets.JAMFOX_API_KEY }}
+      JAMFOX_TOKEN: ${{ secrets.JAMFOX_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: ready
-        name: Check for a key and a game name
+        name: Check for a token and a game name
         run: |
-          if [ -z "$JAMFOX_API_KEY" ]; then
-            echo "::notice::Not deploying: the repository has no JAMFOX_API_KEY secret."
+          if [ -z "$JAMFOX_TOKEN" ]; then
+            echo "::notice::Not deploying: the repository has no JAMFOX_TOKEN secret."
           elif ! grep -Eq '^game[[:space:]]*=' jamfox.toml; then
             echo "::notice::Not deploying: jamfox.toml has no game = \"<handle>/<slug>\" line."
           else
