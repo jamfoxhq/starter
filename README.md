@@ -16,7 +16,7 @@ for finding any other page, is https://docs.jamfox.com/llms.txt.
   `src/tests.rs`.
 - `ui/`: the page, plain HTML and JavaScript with no build step.
 - `ci.sh` and `.github/`: the checks CI runs on every push and pull request, and a deploy on a push
-  to `main` once the repository has a `JAMFOX_API_KEY` secret and `jamfox.toml` names a game.
+  to `main` once the repository has a `JAMFOX_TOKEN` secret and `jamfox.toml` names a game.
 
 ## Commands
 
@@ -24,13 +24,13 @@ for finding any other page, is https://docs.jamfox.com/llms.txt.
 jamfox build     # build the actor and collect the page
 jamfox test      # run the tests in the sandbox the actor runs in
 jamfox serve     # play it locally: open the address it prints, and again with another ?player=
-jamfox deploy    # once jamfox.toml has game = "<handle>/<slug>", with JAMFOX_API_KEY set
+jamfox deploy    # once jamfox.toml has game = "<handle>/<slug>", with JAMFOX_TOKEN set
 ```
 
 Run `./ci.sh` before pushing: it runs what CI runs, the formatting check, clippy and the tests.
 
-Never put the deploy key in the repository: keep it in a file outside the project, or in CI as the
-`JAMFOX_API_KEY` secret.
+Never put a token's secret in the repository: keep it in a file outside the project, or in CI as
+the `JAMFOX_TOKEN` secret.
 
 ## Licence
 
