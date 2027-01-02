@@ -5,7 +5,7 @@
 //! The actor is the game's authority: it keeps each hand secret until both are thrown, refuses a
 //! throw that breaks the rules, and sends every player their own view after every change.
 
-use jamfox::{Actor, Ctx, Error, Main, Pending, PlayerId, Refusal, Setup, Snapshot};
+use jamfox::{Actor, Ctx, Error, Main, Pending, Player, PlayerId, Refusal, Setup, Snapshot};
 use serde::{Deserialize, Serialize};
 
 // The world's one table, `table.main`, which the page opens. Other actors send it nothing.
@@ -76,6 +76,8 @@ struct View {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(Deserialize, Debug))]
 struct SeatView {
+    /// The seated player's handle, the name the page shows for them.
+    handle: String,
     score: u32,
     thrown: bool,
     /// The seat's hand this round, in its own player's view alone.
@@ -91,9 +93,10 @@ impl Actor for Game {
         Ok(Game::default())
     }
 
-    /// A player arrives, or comes back having missed messages: seat them if a seat is free, and
-    /// send everyone their view, which also brings the newcomer's page up to date.
-    fn on_connect(&mut self, ctx: &mut Ctx, _player: PlayerId) {
+    /// A player arrives, or comes back having missed messages or with a new handle: seat them if a
+    /// seat is free, and send everyone their view, which also brings the newcomer's page up to
+    /// date.
+    fn on_connect(&mut self, ctx: &mut Ctx, _player: &Player) {
         self.fill_seats(ctx);
         self.send_views(ctx);
     }
@@ -144,10 +147,10 @@ impl Game {
 
     /// Seats whoever is here and not seated yet, while a seat is free.
     fn fill_seats(&mut self, ctx: &Ctx) {
-        for player in ctx.players() {
-            if self.seats.len() < 2 && self.seat_of(&player).is_none() {
+        for Player { id, .. } in ctx.players() {
+            if self.seats.len() < 2 && self.seat_of(&id).is_none() {
                 self.seats.push(Seat {
-                    player,
+                    player: id,
                     score: 0,
                     hand: None,
                 });
@@ -177,9 +180,17 @@ impl Game {
         });
     }
 
-    fn view_for(&self, player: &PlayerId) -> View {
+    fn view_for(&self, ctx: &Ctx, player: &PlayerId) -> View {
         let you = self.seat_of(player);
         let seats = self.seats.iter().enumerate().map(|(index, seat)| SeatView {
+            // Looked up at each view, not kept in the seat, so that a player who comes back with
+            // a new handle is shown by it.
+            handle: ctx
+                .player(&seat.player)
+                .expect("a seated player is here: their seat is freed as they leave")
+                .profile
+                .handle
+                .clone(),
             score: seat.score,
             thrown: seat.hand.is_some(),
             hand: seat.hand.filter(|_| you == Some(index)),
@@ -193,8 +204,9 @@ impl Game {
 
     /// Sends every connected player their own view: the whole of what their page shows.
     fn send_views(&self, ctx: &mut Ctx) {
-        for player in ctx.players() {
-            ctx.send(&player, self.view_for(&player))
+        for Player { id, .. } in ctx.players() {
+            let view = self.view_for(ctx, &id);
+            ctx.send(&id, view)
                 .expect("a view is a few dozen bytes, well within a message's limit");
         }
     }

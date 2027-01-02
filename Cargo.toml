@@ -10,5 +10,5 @@ publish = false
 
 [workspace.dependencies]
 # The Rust SDK, pinned by its tag. Move the pin on purpose, and run `jamfox test` when you do.
-jamfox = { git = "https://github.com/jamfoxhq/jamfox-rs", tag = "v0.4.0" }
+jamfox = { git = "https://github.com/jamfoxhq/jamfox-rs", rev = "471bd28a19a68ec45a69cd301c47d53d2af3e484" }
 serde = { version = "1.0.229", features = ["derive"] }
