@@ -1,7 +1,7 @@
 //! The game played in a test world, as Jamfox plays it, with the test acting as the players.
 //! `jamfox test` runs these in the sandbox the actor runs in.
 
-use jamfox::test::{Connection, World, WorldActor};
+use jamfox::test::{Connection, World, WorldActor, profile};
 
 use super::*;
 
@@ -121,4 +121,22 @@ fn the_game_carries_on_after_the_actor_restarts() {
         winner: Some(1),
     };
     assert_eq!(view(&alice).last, Some(round));
+}
+
+#[test]
+fn every_view_names_each_seat_by_its_players_handle() {
+    let world = World::new();
+    let table = table(&world);
+    let alice = world.player("alice").connect(&table);
+    let bob = world.player_as("bob", &profile("bobby")).connect(&table);
+    let carol = world
+        .player_as("carol", &profile("carol-c"))
+        .connect(&table);
+
+    // Bob's handle is not his id, so the view shows what his profile says. A watcher is shown
+    // the seats' handles too, and her own appears in no seat.
+    for at in [&alice, &bob, &carol] {
+        let handles: Vec<String> = view(at).seats.into_iter().map(|s| s.handle).collect();
+        assert_eq!(handles, ["alice", "bobby"]);
+    }
 }

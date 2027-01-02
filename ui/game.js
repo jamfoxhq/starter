@@ -5,6 +5,11 @@ const flash = document.getElementById("flash");
 
 // Join the world once, then open the world's one actor, `table.main`, giving every handler at once.
 const world = jamfox.join({
+  // This page's player and their profile. It can come again, with a new profile when the player
+  // reconnects after changing their handle, so it only shows what it is given.
+  joined: ({ profile }) => {
+    document.getElementById("me").textContent = `You are ${profile.handle}.`;
+  },
   ended: ({ message }) => say(message), // the game is over for this page, for good
 });
 const table = world.open("table", "main", {
@@ -34,14 +39,15 @@ async function send(kind, payload) {
 }
 
 // The whole of what this page shows, as the actor sent it to this player alone: `you` is this
-// player's seat, or null while they watch, and only their own seat carries a `hand`.
+// player's seat, or null while they watch, each seat carries its player's `handle`, and only
+// their own seat carries a `hand`.
 function draw({ you, seats, last }) {
   say(""); // whatever the last refusal said is out of date now
   for (const index of [0, 1]) {
     const seat = seats[index]; // undefined while the seat is empty
-    const name = you === null ? `Player ${index + 1}` : index === you ? "You" : "Them";
-    const doing = !seat ? "empty" : seat.thrown ? "thrown" : "thinking";
-    document.getElementById(`name-${index}`).textContent = `${name}: ${doing}`;
+    const name = !seat ? "Empty seat" : seat.handle + (index === you ? " (you)" : "");
+    const doing = !seat ? "" : seat.thrown ? ": thrown" : ": thinking";
+    document.getElementById(`name-${index}`).textContent = name + doing;
     document.getElementById(`score-${index}`).textContent = seat ? seat.score : 0;
   }
 
@@ -51,15 +57,17 @@ function draw({ you, seats, last }) {
   else if (seats[you].hand) status.textContent = `You threw ${seats[you].hand.toLowerCase()}.`;
   else status.textContent = "Throw a hand.";
 
-  document.getElementById("last").textContent = last ? describe(last, you) : "";
+  document.getElementById("last").textContent = last ? describe(last, you, seats) : "";
 }
 
-function describe({ hands, winner }, you) {
+// The last round, by the handles of the seats that played it: a leaving resets it, so the seats
+// are still the round's players.
+function describe({ hands, winner }, you, seats) {
   const named = hands.map((hand, index) => (index === you ? "your " : "") + hand.toLowerCase());
   const shown = named.join(" against ");
   if (winner === null) return `Last round: ${shown}, a draw.`;
-  if (you === null) return `Last round: ${shown}, won by player ${winner + 1}.`;
-  return `Last round: ${shown}, ${winner === you ? "you won" : "they won"}.`;
+  if (winner === you) return `Last round: ${shown}, you won.`;
+  return `Last round: ${shown}, won by ${seats[winner].handle}.`;
 }
 
 function say(message) {

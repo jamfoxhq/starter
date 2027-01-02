@@ -76,6 +76,8 @@ struct View {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(Deserialize, Debug))]
 struct SeatView {
+    /// The seated player's handle, the name the page shows for them.
+    handle: String,
     score: u32,
     thrown: bool,
     /// The seat's hand this round, in its own player's view alone.
@@ -178,9 +180,17 @@ impl Game {
         });
     }
 
-    fn view_for(&self, player: &PlayerId) -> View {
+    fn view_for(&self, ctx: &Ctx, player: &PlayerId) -> View {
         let you = self.seat_of(player);
         let seats = self.seats.iter().enumerate().map(|(index, seat)| SeatView {
+            // Looked up at each view, not kept in the seat, so that a player who comes back with
+            // a new handle is shown by it.
+            handle: ctx
+                .player(&seat.player)
+                .expect("a seated player is here: their seat is freed as they leave")
+                .profile
+                .handle
+                .clone(),
             score: seat.score,
             thrown: seat.hand.is_some(),
             hand: seat.hand.filter(|_| you == Some(index)),
@@ -195,7 +205,8 @@ impl Game {
     /// Sends every connected player their own view: the whole of what their page shows.
     fn send_views(&self, ctx: &mut Ctx) {
         for Player { id, .. } in ctx.players() {
-            ctx.send(&id, self.view_for(&id))
+            let view = self.view_for(ctx, &id);
+            ctx.send(&id, view)
                 .expect("a view is a few dozen bytes, well within a message's limit");
         }
     }
